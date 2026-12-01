@@ -10,3 +10,11 @@ enable_anonymous_sign_ins = true
 
 [realtime]
 enabled = true
+
+[functions.game]
+# The handler validates every request with Auth.getUser; supports asymmetric JWTs.
+verify_jwt = false
+import_map = "./functions/game/deno.json"
+
+[edge_runtime.secrets]
+GAME_ORIGINS = "env(GAME_ORIGINS)"
