@@ -69,6 +69,8 @@ it('riichi and dora stack; waits and furiten restrict ron',()=>{
 function decisionWith(hands) {
   const state=startGame('east')
   state._model.shoupai=hands.map(hand=>Core.Shoupai.fromString(hand))
+  // These fixtures score without dora; the indicator must not come from the random deal.
+  state._model.shan._baopai=['m9']
   return state
 }
 it('resolves a pon ahead of a competing chi in either response order',()=>{
