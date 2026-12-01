@@ -1,0 +1,47 @@
+:root { font-family: "Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif; color: #203b34; background: #f6f5ef; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { border-bottom: 1px solid #d8dcd2; }
+main, .bar { width: min(1040px, 90vw); margin: auto; }
+.bar { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+.brand { font-family: serif; font-size: 23px; font-weight: bold; letter-spacing: .12em; display: flex; align-items: center; gap: 11px; }
+.seal { background: #214d41; color: #faf8ec; border-radius: 5px; font-size: 21px; padding: 1px 5px 3px; letter-spacing: 0; }
+.header-note,.detail,li { font-size: .91rem; }
+main { padding: 40px 0 64px; }
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: clamp(28px,5vw,64px); border-radius: 20px; background-color: #16473d; background-image: repeating-radial-gradient(ellipse at 104% 110%, transparent 0 29px, #ffffff0a 30px 31px, transparent 32px 44px); color: #fffaf0; min-height: 310px; }
+.eyebrow { font: 600 11px/1.5 system-ui,sans-serif; letter-spacing: .16em; color: #e6c68e; margin: 0; }
+.eyebrow span { margin-inline: .4em; }
+h1,h2,.rounds { font-family: "Yu Mincho","Hiragino Mincho ProN",serif; }
+h1 { font-size: clamp(52px,7vw,88px); line-height: 1.16; margin: 14px 0; letter-spacing: .06em; }
+h1 span { color: #d6ab68; }
+.lead { margin: 0; font-size: clamp(15px,2vw,20px); letter-spacing: .04em; }
+.tiles { position: relative; width: 244px; height: 185px; flex: none; transform: rotate(8deg); }
+.tile { position: absolute; display: grid; place-items: center; width: 82px; height: 112px; border: 1px solid #dacead; border-radius: 10px; background: linear-gradient(130deg,#fffdf3,#e8e2d1); color: #286544; font: bold 58px/1 serif; box-shadow: 1px 6px #c9bda1, 2px 12px #b38649, 6px 17px 12px #09271d66; }
+.back { left: 1px; top: 40px; transform: rotate(-26deg); }
+.middle { left: 74px; top: 18px; transform: rotate(-9deg); color: #a54236; }
+.circles { left: 149px; top: 56px; transform: rotate(9deg); display: grid; grid-template: repeat(3, 1fr) / repeat(2,1fr); padding: 10px 6px; }
+.circles i { width: 23px; height: 23px; border: 4px double #286456; border-radius: 50%; background: radial-gradient(circle,#286456 24%,transparent 28%); }
+.circles i:nth-child(3) { grid-column: span 2; border-color: #a54236; background: radial-gradient(circle,#a54236 24%,transparent 28%); }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
+.panel,.invitation { background: #fdfcf8; border: 1px solid #d8dcd2; border-radius: 16px; padding: clamp(22px,3vw,32px); }
+.invitation { margin-top: 24px; }
+h2 { font-size: 23px; margin: 0 0 20px; }
+.switch { display: flex; padding: 4px; gap: 4px; background: #efefe7; border-radius: 9px; }
+button { font: inherit; font-weight: 600; color: #365249; cursor: pointer; border: 0; background: transparent; border-radius: 6px; min-height: 44px; flex: 1; }
+button[aria-pressed=true] { background: #255447; color: white; }
+button:focus-visible { outline: 3px solid #b97928; outline-offset: 2px; }
+.rounds { font-size: 19px; font-weight: bold; margin: 20px 0 5px; }
+.detail { margin: 0; line-height: 1.7; }
+ol { padding-left: 1.75em; margin: 0; }
+li { padding-left: 5px; margin: 9px 0; }
+li::marker { font-weight: bold; color: #517467; }
+.status { border-top: 1px solid #dedfd6; padding-top: 14px; margin: 20px 0 0; font-size: .82rem; }
+.status span { color: #97733b; margin-right: 4px; }
+@media(max-width: 670px) {
+  main { padding-top: 22px; }
+  .hero { flex-direction: column; align-items: start; gap: 0; }
+  .tiles { align-self: end; zoom: .7; }
+  .panels { grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+  .bar { height: 62px; }
+  .header-note { font-size: .74rem; }
+}

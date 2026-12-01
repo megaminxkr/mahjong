@@ -1,0 +1,12 @@
+project_id = "mahjong"
+
+[api]
+enabled = true
+schemas = ["public"]
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+
+[realtime]
+enabled = true
