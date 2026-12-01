@@ -5,5 +5,5 @@ export default defineConfig({
   base: '/mahjong/',
   plugins: [react()],
   build: { license: { fileName: 'THIRD-PARTY-LICENSES.md' } },
-  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+  test: { include: ['src/**/*.test.{ts,js}'], environment: 'node' },
 })
