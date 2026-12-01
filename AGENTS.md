@@ -1,9 +1,8 @@
 # 開発時の指針
-着手前に SPEC.md、ARCHITECTURE.md、PLAN.md を読む。クラウドでは既存のチェックアウトを使う。作業対象の段階と、今回追加する受け入れ条件を確認する。
-
-- UIは日本語で、PC・タブレット・スマートフォンの操作を保つ。ゲーム内の点数を金銭と結び付けない。
-- UI、通信、ルール、永続化の境界を維持する。ブラウザに渡すデータは席単位に構築する。正式な状態を書き換える処理はサーバーに置く。
-- 認証情報・個人の環境ファイルをコミットしない。公開設定の名前は .env.example に合わせる。
-- DB変更は supabase/migrations に置き、RLSと権限、他の席からのアクセス、Realtimeの公開範囲を併せて検証する。
-- 依存追加時はライセンスと配布条件を確認し、package-lock.json を更新する。
-- Node.js 24で npm ci を実行する。PR前に npm run lint、npm test、npm run build、npm run test:e2e の順に確認する。ブラウザの準備はREADMEを参照。
+作業前に SPEC.md、ARCHITECTURE.md、PLAN.md、QA_REPORT.md を読み、既存のチェックアウトと作業ツリーを確認する。
+- UIは日本語。キーボード、タッチ、縦横の画面で確認する。得点を金銭に結び付けない。
+- 新しい操作はサーバーの合法手と席別表示から実装する。未公開牌や内部履歴をレスポンス、通知、診断ログに含めない。
+- DB変更は supabase/migrations に追加し、RLSとGRANT、別席・卓外からのアクセスを検証する。既存の本番マイグレーションを編集しない。
+- 秘密情報・.env・認証済みブラウザのトレースをコミットしない。依存更新時はロックファイル、ライセンス、majiang-coreの直列化互換性を確認する。
+- Node 24で npm ci、npm run lint、npm test、npm run build、npm run test:e2e を実行する。DBまたは通信の変更時は隔離したSupabaseで4席試験を行う。
+- PLAN.md と QA_REPORT.md に検証環境と実測結果を残す。SQLの本番適用、関数のデプロイ、mainマージは承認後に行う。
