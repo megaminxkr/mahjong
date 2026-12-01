@@ -1,3 +1,4 @@
+export class InvalidMove extends Error {}
 export type GameState = object
 export type Format = 'east' | 'hanchan'
 export interface GameView {

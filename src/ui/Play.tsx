@@ -45,18 +45,37 @@ export function Play({format,invite}:{format:Format;invite:string|null}) {
   },[invite,accept])
   useEffect(()=>{
     if(!rid||rid==='LOCAL')return
-    let active=true
-    const refresh=()=>request({type:'view',id:rid}).then(r=>{if(active)accept(r)}).catch(()=>{if(active)setNetwork('再接続待ち')})
+    let active=true, subscribed=false, reading=false, again=false, failures=0
+    let retry:ReturnType<typeof setTimeout>
+    async function refresh() {
+      if(!active)return
+      if(reading){again=true;return}
+      clearTimeout(retry)
+      reading=true
+      try {
+        const r=await request({type:'view',id:rid})
+        if(active){accept(r);failures=0;setNetwork(subscribed?'接続中':'再接続待ち')}
+      } catch {
+        if(active){
+          setNetwork('再接続待ち')
+          retry=setTimeout(refresh,Math.min(15000,500*2**Math.min(failures++,5)))
+        }
+      } finally {
+        reading=false
+        if(active&&again){again=false;void refresh()}
+      }
+    }
     const channel=connection().channel('table-'+rid).on('postgres_changes',{
       event:'*',schema:'public',table:'shifuso_updates',filter:'room_id=eq.'+rid
     },()=>{void refresh()}).subscribe(status=>{
       if(!active)return
-      setNetwork(status==='SUBSCRIBED'?'接続中':'再接続待ち')
+      subscribed=status==='SUBSCRIBED'
+      setNetwork(subscribed?'接続中':'再接続待ち')
       if(status==='SUBSCRIBED')void refresh()
     })
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    return ()=>{active=false;window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);void connection().removeChannel(channel)}
+    return ()=>{active=false;clearTimeout(retry);window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);void connection().removeChannel(channel)}
   },[rid,accept])
   useEffect(()=>{
     if(!rid||!deadline)return
@@ -98,7 +117,7 @@ export function Play({format,invite}:{format:Format;invite:string|null}) {
     <button disabled={busy||!onlineConfigured||!/^[A-Z2-9]{6}$/.test(code)} onClick={()=>void send({type:'join'})}>参加する</button>
     {!onlineConfigured&&<p>オンライン対戦にはSupabaseの公開設定が必要です。</p>}
     <button disabled={busy} onClick={()=>{local.current=localRoom(format,name.trim()||'あなた');setRoom(local.current.initial);setMessage('')}}>ローカル練習を開始</button>{alert}</section>
-  return <section className={'play-area '+(large?'large':'')}><div className="toolbar"><b>{rid==='LOCAL'?'ローカル練習':'ルーム '+room.id}</b>
+  return <section data-version={room.version} className={'play-area '+(large?'large':'')}><div className="toolbar"><b>{rid==='LOCAL'?'ローカル練習':'ルーム '+room.id}</b>
     {rid!=='LOCAL'&&<small>{network||'接続確認中'}</small>}
     <details><summary>設定</summary><label><input type="checkbox" checked={large} onChange={e=>{setLarge(e.target.checked);localStorage.setItem('shifuso.large',e.target.checked?'1':'0')}}/>文字を大きくする</label></details>
     {(rid==='LOCAL'||!room.game||room.game.phase==='jieju')&&<button disabled={busy} onClick={()=>{if(local.current){local.current=null;setRoom(null)}else void send({type:'leave'})}}>退出</button>}</div>
@@ -107,7 +126,7 @@ export function Play({format,invite}:{format:Format;invite:string|null}) {
       <div className="paper"><h2>待機卓 ・ {room.format==='east'?'東風戦':'半荘戦'}</h2>
       <label>招待URL<input readOnly value={location.origin+location.pathname+'#/room/'+room.id} onFocus={e=>e.target.select()}/></label>
       <ol>{room.seats.map((p,i)=><li key={i}>{p?.name??'空席'} {p&&(p.ready?'準備完了':'準備中')}</li>)}</ol>
-      <button disabled={busy} onClick={()=>void send({type:'ready'})}>{room.seats[room.seat]?.ready?'準備を取り消す':'準備完了'}</button>
+      <button disabled={busy} onClick={()=>void send({type:'ready',ready:!room.seats[room.seat]?.ready})}>{room.seats[room.seat]?.ready?'準備を取り消す':'準備完了'}</button>
       {room.host&&<button className="primary" disabled={busy||!room.seats.every(p=>p?.ready)} onClick={()=>void send({type:'start'})}>対局開始</button>}</div>}
   </section>
 }

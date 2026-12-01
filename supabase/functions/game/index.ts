@@ -1,3 +1,4 @@
+import { InvalidMove } from '../_shared/engine.js'
 import { createClient } from '@supabase/supabase-js'
 import { changeRoom, createRoom, project, seatOf } from '../_shared/room.ts'
 import type { Command, Room } from '../_shared/room.ts'
@@ -20,6 +21,7 @@ class Problem extends Error {
 }
 async function rpc(name: string, params: Record<string, unknown>) {
   const {data,error} = await db.rpc('shifuso_' + name, params)
+  if (error?.code === '23505' && name === 'save') return 0
   if (error) throw new Problem('状態の保存・取得に失敗しました。再接続してください。',503)
   return data
 }
@@ -80,7 +82,7 @@ Deno.serve(async req => {
         const entry=await load(id)
         if(!entry || (cmd.type!=='join' && seatOf(entry.state,uid)<0)) throw new Problem('卓が見つかりません。',404)
         expected=entry.version
-        if(cmd.type!=='join' && cmd.version!==expected) throw new Problem('卓が更新されました。',409)
+        if(!['join','ready'].includes(cmd.type) && cmd.version!==expected) throw new Problem('卓が更新されました。',409)
         state=changeRoom(entry.state,uid,cmd,Date.now())
       }
       const revision=await rpc('save',{code:id,expected,payload:state,...receipt,verb:cmd.type})
@@ -88,7 +90,8 @@ Deno.serve(async req => {
     }
     throw new Problem('卓が更新されました。再試行してください。',409)
   } catch(error) {
-    const status=error instanceof Problem ? error.status : 400
-    return output({error:error instanceof Error ? error.message : '処理に失敗しました。'},status)
+    if (error instanceof Problem || error instanceof InvalidMove)
+      return output({error: error.message}, error instanceof Problem ? error.status : 400)
+    return output({error:'処理に失敗しました。卓の状態を再取得してください。'},500)
   }
 })

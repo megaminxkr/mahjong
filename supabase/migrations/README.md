@@ -1,1 +1,1 @@
-PostgreSQLの変更は、日時順の <timestamp>_<name>.sql として管理する。テーブル追加時にGRANT、RLSポリシー、公開対象スキーマ、Realtimeのpublicationを同じ変更で確認する。初期段階ではテーブルとAPIを作成しない。
+日時順のSQLを追加する。20261201000100_game.sql は初回のスキーマ、権限、RLS、通知とサービス用RPCを作成する。適用前の確認と承認はルートの SUPABASE_SETUP.md を参照する。

@@ -3,6 +3,8 @@
 // Only state produced by the server may be passed to restore().
 import Core from '@kobalab/majiang-core'
 
+export class InvalidMove extends Error {}
+
 function randomBelow(limit) {
   const cutoff = 2 ** 32 - (2 ** 32 % limit)
   const word = new Uint32Array(1)
@@ -116,7 +118,7 @@ function reply(action) {
 export function play(state, seat, action) {
   const g = restore(state)
   if (!Number.isInteger(seat) || seat < 0 || seat > 3 || !options(g, seat).includes(action))
-    throw new Error('この操作は選べません。')
+    throw new InvalidMove('この操作は選べません。')
   g._reply[seat] = reply(action)
   advance(g)
   return snapshot(g)
@@ -131,7 +133,7 @@ function handTiles(hand) {
 }
 
 export function seatView(state, seat) {
-  if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new Error('席がありません。')
+  if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new InvalidMove('席がありません。')
   const g = restore(state), m = g.model
   const win = g._status === 'hule' && g.event.hule
   const draw = g._status === 'pingju' && g.event.pingju

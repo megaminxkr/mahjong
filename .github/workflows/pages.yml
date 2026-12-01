@@ -20,8 +20,17 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      - name: Check Pages configuration and build
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" != pull_request || "${SAME_REPO}" == true ]]; then
+            test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || {
+              echo "::error::Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in repository Variables."
+              exit 1
+            }
+          fi
+          npm run build
         env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: npx playwright install --with-deps chromium

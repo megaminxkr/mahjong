@@ -63,3 +63,57 @@ it('riichi and dora stack; waits and furiten restrict ron',()=>{
   const scored=Core.Util.hule(hand,'s9+',{rule:Core.rule(),zhuangfeng:0,menfeng:1,hupai:{lizhi:1},baopai:['s8'],jicun:{changbang:0,lizhibang:0}})
   expect([scored.fanshu,scored.fu,scored.defen]).toEqual([2,40,2600])
 })
+
+// Fixed decision fixtures exercise the adapter's reply ordering independently
+// from the complete, physically conserved walls tested above.
+function decisionWith(hands) {
+  const state=startGame('east')
+  state._model.shoupai=hands.map(hand=>Core.Shoupai.fromString(hand))
+  return state
+}
+it('resolves a pon ahead of a competing chi in either response order',()=>{
+  const initial=decisionWith(['m123456789p1234m3','m12p123456789z12','m33p123456789z12','m999p123s456789z1'])
+  const [dealer,next,opposite]=initial._model.player_id
+  const offer=play(initial,dealer,'discard:m3_')
+  const chi=seatView(offer,next).actions.find(a=>a.startsWith('chi:'))
+  const pon=seatView(offer,opposite).actions.find(a=>a.startsWith('pon:'))
+  expect(chi).toBeTruthy();expect(pon).toBeTruthy()
+  for(const order of [[[next,chi],[opposite,pon]],[[opposite,pon],[next,chi]]]) {
+    let s=offer
+    for(const [seat,a] of order)s=play(s,seat,a)
+    const v=seatView(s,opposite)
+    expect(v.turn).toBe(opposite)
+    expect(v.players[opposite].melds).toHaveLength(1)
+    expect(v.players[next].melds).toHaveLength(0)
+  }
+})
+it('settles ron once, acknowledges results, and moves points on the next hand',()=>{
+  const initial=decisionWith(['m123456789p1234z5','m2244p6688s1133z5','m123456p123s789z1','m456789p123s456z2'])
+  const [dealer,winner]=initial._model.player_id
+  const offered=play(initial,dealer,'discard:z5_')
+  const won=play(offered,winner,'ron')
+  const v=seatView(won,winner)
+  expect(v.result).toMatchObject({winner,title:'ロン和了',score:1600,han:2,fu:25})
+  expect(v.result.delta[dealer]).toBe(-1600)
+  let settled=won
+  for(const seat of [0,1,2,3])settled=play(settled,seat,'next')
+  expect(seatView(settled,winner).players[winner].points).toBe(26600)
+})
+it('riichi deposits exactly one stick and locks the next discard',()=>{
+  const initial=decisionWith(['m123456789p44s45z7','m234567p147s148z1','m345678p258s258z2','m456789p369s369z3'])
+  const [dealer]=initial._model.player_id
+  let state=play(initial,dealer,'riichi:z7_')
+  for(let n=0;n<30;n++) {
+    const v=seatView(state,dealer)
+    if(v.turn===dealer && v.actions.some(a=>a.startsWith('discard:'))) {
+      expect(v.pot).toBe(1)
+      expect(v.players[dealer].points).toBe(24000)
+      expect(v.actions.filter(a=>a.startsWith('discard:'))).toHaveLength(1)
+      expect(v.actions.find(a=>a.startsWith('discard:'))).toMatch(/_$/)
+      return
+    }
+    const i=[0,1,2,3].find(i=>seatView(state,i).actions.length)
+    state=play(state,i,fallback(seatView(state,i).actions))
+  }
+  throw new Error('親の次の手番に到達しませんでした')
+})

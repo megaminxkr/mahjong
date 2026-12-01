@@ -6,7 +6,7 @@ it('validates room membership and readiness before serving four distinct seats',
   expect(()=>changeRoom(room,'a',{type:'start'},100)).toThrow()
   for(const uid of ['b','c','d'])room=changeRoom(room,uid,{type:'join',name:uid},100)
   expect(()=>changeRoom(room,'e',{type:'join',name:'e'},100)).toThrow()
-  for(const uid of ['a','b','c','d'])room=changeRoom(room,uid,{type:'ready'},100)
+  for(const uid of ['a','b','c','d'])room=changeRoom(room,uid,{type:'ready',ready:true},100)
   expect(()=>changeRoom(room,'b',{type:'start'},100)).toThrow()
   room=changeRoom(room,'a',{type:'start'},100)
   const before=project(room,'a','ABC234',10)
