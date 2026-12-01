@@ -1,5 +1,5 @@
 # QA記録
-対象は四風荘の作業ブランチ feature/shifuso-online（PR #1）。ホストした本番Supabaseと、クラウド内に作成した分離環境は区別する。
+対象はPR #1・#2を含むmain（22027268）。ホストした本番Supabaseと、クラウド内に作成した分離環境は区別する。
 
 | 検証環境 | 検証した内容 | 結果 |
 | --- | --- | --- |
@@ -8,7 +8,9 @@
 | ローカルSupabase | 公式Auth、PostgreSQL 17、PostgREST、Edge Runtime、Realtime。RLS有効、publicationに通知テーブルを確認。authenticatedに内部スキーマ使用・ロード関数実行・通知テーブルINSERT権限なし | 成功 |
 | Chromium / ローカル練習 | 初期表示、招待URLの再読込、対局形式の変更、練習卓での選択・打牌、横幅・例外確認。PC・タブレット・スマホ相当で撮影 | 標準Playwright 12件成功。実接続用3枠は標準実行ではスキップ |
 | ローカルSupabase / 4ブラウザ | 独立した4つの匿名セッションで作成・同時入室・準備・開始・打牌・配信・一時オフライン後の再読込 | 実接続テスト成功。さらに東風戦を終局まで実行。初打・復帰後の369操作でチー、ポン、明槓、局結果確認を通り、4席の最終順位が一致（4.4分） |
-| 本番Supabase / Pages | 本番へのSQL適用・関数配布、公開先での4人対局、iPhone/iPad/Android実機・Safari | 未検証。PR #1のmainマージ後にCIが失敗しdeployをスキップ。予定URLはHTTP 404 |
+| GitHub Actions / Pages | PR #2で固定手のドラを固定。mainで品質チェック後にPagesへ配布 | [本番ワークフロー成功](https://github.com/megaminxkr/mahjong/actions/runs/46622063598) |
+| 公開ページ / Chromium | スマホ相当の390×844でホーム、招待URLの再読込、練習卓の起動・退出。クラウドのプロキシCAを信頼するHTTPクライアントでTLS検証してブラウザに応答を渡した | HTTP 200。確認した静的資産のエラー0、ページ例外0 |
+| 本番Supabase | 公開画面から1回、匿名サインインとルーム作成を実行。project ref は ugzeegfvnrpjtoqksbir | Auth signupは200。game関数は404。卓作成以降の公開4席試験は実行できなかった。本番DBの履歴と権限は未照合 |
 
 ## 再現と修正
 - 同時入室で他席の更新が先行した直後、準備完了が競合した。準備変更を「反転」から「本人が希望する真偽値の指定」に変更し、最新の席状態に適用する。
